@@ -1,0 +1,22 @@
+openai>=1.50
+python-dotenv>=1.0
+# pydantic>=2.7
+# pillow>=10.1
+pandas>=2.0
+# Encontro 3: interfaces, PDFs e voz
+gradio>=6.0
+pymupdf>=1.24
+edge-tts>=7.0
+# streamlit>=1.40
+# Encontro 4: RAG multimodal
+chromadb>=1.0
+fastembed>=0.7
+rank-bm25>=0.2
+# # # # #  Os abaixo são do nosso projeto. Comentei os do prof acima, com versão diferente p evitar erros.
+streamlit>=1.32.0
+google-genai>=0.1.1
+pydantic>=2.6.0
+pillow>=10.2.0
+pypdf>=4.0.0
+gTTS>=2.5.0
+python-dotenv>=1.0.1
