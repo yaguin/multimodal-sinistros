@@ -1,0 +1,125 @@
+# Práticas das aulas
+
+Material do projeto-modelo da disciplina (Prof. Maurício Rodrigues da Silva, PUC Minas), que serviu de base para o trabalho final.
+Rode os comandos sempre a partir da raiz do projeto, com o ambiente virtual ativado.
+
+**Encontro 3:** memória de conversa, streaming, PDFs, voz e as primeiras interfaces em Gradio e Streamlit (pasta `app/`), com uma prévia do Pydantic AI.
+
+**Encontro 4:** RAG multimodal: PDFs viram trechos de texto, tabelas e figuras; busca léxica, semântica e híbrida no Chroma; respostas com citações; avaliação da busca e das respostas; o mesmo RAG em LangChain, LlamaIndex e Pydantic AI.
+
+## Como o código se conecta
+
+O caminho de uma chamada da Prática 1 (as outras práticas seguem a mesma ideia):
+
+```
+praticas/p1_nota_fiscal.py          o roteiro: chama cada peça na ordem
+ │
+ ├─1─► src/midia.py      mensagem()       imagem vira data URL (reduzida)
+ ├─2─► src/prompts.py    carregar()       lê prompts/extracao_v1.md
+ │
+ ├─3─► src/cliente.py    chamar_modelo()  a única porta de saída para os modelos
+ │        a. já está no cache? devolve
+ │        b. escolhe o provedor (principal e reserva)      ◄── src/config.py
+ │        c. envia com timeout ───────────────► Groq ou Gemini (API na internet)
+ │        d. 429 ou 5xx? espera com jitter e tenta de novo
+ │        e. esquema recusado? desce um nível de saída
+ │        f. registra o uso                                ──► src/uso.py → logs/uso.csv
+ │        g. valida com o esquema                          ◄── src/esquemas.py (NotaFiscal)
+ │
+ └─4─► src/validacao.py  conferir()       regras de negócio: segue ou revisão humana
+```
+
+Cada arquivo tem uma responsabilidade: para trocar de provedor, mexa só em `config.py`; para mudar o formato da resposta, só em `esquemas.py`; para uma regra nova, só em `validacao.py`.
+
+### E no assistente (Encontro 3)
+
+```
+você digita, envia imagem, PDF ou áudio no navegador
+ │
+ ▼
+app/assistente.py   responder(message, history, memoria, ler_em_voz)   a interface: só orquestra
+ │
+ ├─ áudio? ──► src/audio.py      transcrever()      ──► Whisper no Groq (outro endpoint)
+ ├─ PDF?   ──► src/documentos.py preparar_pdf()     texto das páginas digitais, imagem das escaneadas
+ ├─ history ─► src/contexto.py   ler_historico_gradio() e montar_historico()   o que reenviar
+ │
+ ├─► src/cliente.py  chamar_modelo_stream()  ──► provedor ──► pedaços de texto ──► yield na tela
+ │
+ └─ voz?   ──► src/audio.py      sintetizar()       ──► MP3 tocado na interface
+```
+
+A API não guarda nada entre uma chamada e outra: o histórico é reenviado a cada pergunta, e `src/contexto.py` decide quanto dele reenviar.
+
+### E no RAG (Encontro 4)
+
+```
+INDEXAR (uma vez)                                         PERGUNTAR (a cada mensagem)
+dados/manuais/*.pdf                                       pergunta
+ │                                                         │
+ ├─► src/ingestao.py  ler_pdf()                            ├─► src/indice.py  buscar(modo="hibrida")
+ │     texto por página ──► dividir() ──► trechos          │     BM25 (palavras) + Chroma (significado), unidos por RRF
+ │     tabelas em Markdown ─────────────► trechos          │
+ │     figuras em PNG ──► src/rag.py descrever_figuras()   ├─► src/rag.py  montar_contexto()
+ │                        (modelo de visão, com cache)     │     "[1] (manual.pdf, p. 2) ..." + imagens das figuras
+ ├─► src/embeddings.py  embed_textos()                     │
+ │     modelo local (fastembed) ou API do Gemini           ├─► src/cliente.py  chamar_modelo() ──► resposta com [1], [2]
+ └─► src/indice.py  adicionar()  ──► dados/indice/chroma/  └─► fontes: documento e página de cada trecho
+```
+
+## Preparação
+
+Siga a instalação do [README principal](../README.md#como-instalar-e-rodar). Depois confira o ambiente com `python praticas/p0_primeira_chamada.py`.
+
+## Práticas do Encontro 2
+
+Rode sempre a partir da pasta raiz do projeto, com o ambiente virtual ativado.
+
+| Prática | Comando | O que mostra |
+| --- | --- | --- |
+| 0 | `python praticas/p0_primeira_chamada.py` | ambiente, chaves e a primeira chamada |
+| 1 | `python praticas/p1_nota_fiscal.py` | nota fiscal em JSON validado e regras de negócio |
+| 2 | `python praticas/p2_consumo.py` | tokens por resolução, registro de uso e projeção de custo |
+| 3 | `python praticas/p3_prompts.py` | três prompts comparados em um conjunto de teste |
+
+Para usar a sua própria foto na Prática 1: `python praticas/p1_nota_fiscal.py dados/minha_nota.jpg` (sem dados pessoais).
+
+**Entrega:** preencha `praticas/quiz_encontro2.py` (nome, tema do Trabalho Orientado, quiz e justificativa da Prática 3), rode-o e envie **só esse arquivo** pelo portal.
+
+## Práticas do Encontro 3
+
+Se você já tinha o projeto do Encontro 2, rode de novo `pip install -r requirements.txt` (entraram `gradio`, `streamlit`, `pymupdf` e `edge-tts`).
+
+| Prática | Comando | O que mostra |
+| --- | --- | --- |
+| 4 | `python praticas/p4_conversa.py` | a API não tem memória: 4 estratégias comparadas em tokens e no que o assistente lembra |
+| 4 (livre) | `python praticas/p4_conversa.py --chat --estrategia janela` | conversa no terminal com streaming; `/imagem caminho`, `/memoria`, `/sair` |
+| 5A | `python praticas/p5a_gradio_do_zero.py 1` (depois `2` e `3`) | Gradio do zero: Interface, ChatInterface ligado à API e Blocks com imagem; cada passo traz uma melhoria com solução |
+| 5 | `python app/extrator.py` | interface em Gradio Blocks para o extrator de notas fiscais |
+| 5B | `streamlit run app/extrator_streamlit.py` | o mesmo extrator em Streamlit: compare o modelo de execução e o `session_state` |
+| 6 | `python app/assistente.py` | assistente multimodal com ChatInterface: imagem, PDF, áudio, memória, streaming e voz |
+| Demo | `python praticas/demo_app_como_api.py` | o app em Gradio chamado como API (com o extrator rodando em outro terminal) |
+| Apoio | `streamlit run app/chat_streamlit.py` | o chat de texto em Streamlit, com a memória no `session_state` |
+| Demo | `python praticas/demo_pydantic_ai.py` | prévia do Pydantic AI: o extrator como agente com `output_type=NotaFiscal` (requer `pip install "pydantic-ai-slim[openai]"`) |
+
+Os apps em Gradio abrem em `http://127.0.0.1:7860`; os em Streamlit, em `http://localhost:8501`. Para parar, **Ctrl+C** no terminal. A síntese de fala usa o `edge-tts`, gratuito e sem chave, bom para protótipos; a transcrição precisa da chave do Groq.
+
+**Entrega do Encontro 3:** preencha `praticas/quiz_encontro3.py` (nome, tema, interface imaginada, quiz de 11 perguntas e estratégia de memória), rode-o e envie **só esse arquivo** pelo portal.
+
+## Práticas do Encontro 4
+
+Se você já tinha o projeto do Encontro 3, rode de novo `pip install -r requirements.txt` (entraram `chromadb`, `fastembed` e `rank-bm25`). Na primeira vez, o modelo de embeddings local é baixado (cerca de 220 MB) para a pasta `.modelos/`; depois, tudo roda sem internet e sem enviar os documentos para fora.
+
+| Prática | Comando | O que mostra |
+| --- | --- | --- |
+| 6 | `python praticas/p6_ingestao.py` | um PDF vira trechos de texto, tabela e figura; três tamanhos de chunk; a sobreposição; o ponto cego das figuras (sem API) |
+| 7 | `python praticas/p7_busca.py` | busca "na unha" com vetores; léxica x semântica x híbrida; o Chroma com filtro por metadados (sem API) |
+| 8 | `python praticas/p8_rag.py` | RAG completo com figuras descritas e citações; a mesma pergunta sem as figuras; `--clip` busca figuras pela imagem; `--chat` conversa livre |
+| 9 | `python praticas/p9_avaliar.py` | acerto@k e MRR por modo de busca e tipo de pergunta; `--tamanho 300` compara chunks; `--juiz 8` avalia respostas |
+| App | `python app/assistente_rag.py` | assistente com fontes e figuras ao lado da resposta; aba para indexar os **seus** PDFs |
+| Demo | `python praticas/demo_langchain.py` | o mesmo RAG em LangChain (instale os pacotes indicados no início do script) |
+| Demo | `python praticas/demo_llamaindex.py` | o mesmo RAG em LlamaIndex |
+| Demo | `python praticas/demo_pydantic_ai_rag.py` | a busca como ferramenta de um agente, com saída `RespostaComFontes` |
+
+Os seus documentos: copie os PDFs para `dados/meus_documentos/` (a pasta fica fora do Git) e rode `python praticas/p8_rag.py --pasta dados/meus_documentos --indice meus --chat`, ou use a aba **Meus documentos** do app.
+
+**Entrega do Encontro 4:** preencha `praticas/quiz_encontro4.py` (nome, documentos que pretende usar no Trabalho Orientado, quiz de 10 perguntas e as decisões de chunk, busca e figuras), rode-o e envie **só esse arquivo** pelo portal.

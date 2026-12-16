@@ -1,0 +1,254 @@
+{
+ "resumo": {
+  "modelo": "gemini-3.5-flash",
+  "prompt": "laudo_v1",
+  "casos": 14,
+  "respondidos": 14,
+  "certos": 14,
+  "gravidade_certa": "13/13",
+  "latencia_media": 37.7,
+  "tok_entrada_medio": 1416,
+  "tok_saida_medio": 456
+ },
+ "casos": [
+  {
+   "id": "kaggle-1",
+   "certo": true,
+   "erros": [],
+   "gravidade_certa": true,
+   "gravidade": "LEVE",
+   "pecas": [
+    "Pára-choque traseiro (Traseira direita)"
+   ],
+   "textos": [],
+   "latencia": 46.7,
+   "tok_entrada": 1416,
+   "tok_saida": 342
+  },
+  {
+   "id": "kaggle-3",
+   "certo": true,
+   "erros": [],
+   "gravidade_certa": true,
+   "gravidade": "LEVE",
+   "pecas": [
+    "Para-choque traseiro (Traseira direita)"
+   ],
+   "textos": [
+    "ZF",
+    "6.6"
+   ],
+   "latencia": 58.4,
+   "tok_entrada": 1416,
+   "tok_saida": 402
+  },
+  {
+   "id": "kaggle-8",
+   "certo": true,
+   "erros": [],
+   "gravidade_certa": true,
+   "gravidade": "MEDIO",
+   "pecas": [
+    "Paralama dianteiro direito (Dianteira direita)",
+    "Para-choque dianteiro (Dianteira direita)",
+    "Farol direito (Dianteira direita)",
+    "Capô (Dianteira direita)"
+   ],
+   "textos": [
+    "HYBRID"
+   ],
+   "latencia": 46.3,
+   "tok_entrada": 1416,
+   "tok_saida": 514
+  },
+  {
+   "id": "kaggle-9",
+   "certo": true,
+   "erros": [],
+   "gravidade_certa": true,
+   "gravidade": "MEDIO",
+   "pecas": [
+    "Porta dianteira direita (Lateral direita)",
+    "Paralama dianteiro direito (Dianteira direita)"
+   ],
+   "textos": [],
+   "latencia": 28.8,
+   "tok_entrada": 1416,
+   "tok_saida": 357
+  },
+  {
+   "id": "kaggle-22",
+   "certo": true,
+   "erros": [],
+   "gravidade_certa": true,
+   "gravidade": "MEDIO",
+   "pecas": [
+    "Paralama dianteiro esquerdo (Dianteira esquerda)",
+    "Capô (Dianteira esquerda)",
+    "Parachoque dianteiro (Dianteira esquerda)",
+    "Farol dianteiro esquerdo (Dianteira esquerda)"
+   ],
+   "textos": [],
+   "latencia": 18.8,
+   "tok_entrada": 1416,
+   "tok_saida": 551
+  },
+  {
+   "id": "kaggle-24",
+   "certo": true,
+   "erros": [],
+   "gravidade_certa": true,
+   "gravidade": "MEDIO",
+   "pecas": [
+    "Para-choque traseiro (Traseira direita)",
+    "Tampa do porta-malas (Traseira direita)",
+    "Painel traseiro (Traseira direita)"
+   ],
+   "textos": [
+    "BOMBE"
+   ],
+   "latencia": 33.0,
+   "tok_entrada": 1416,
+   "tok_saida": 418
+  },
+  {
+   "id": "kaggle-32",
+   "certo": true,
+   "erros": [],
+   "gravidade_certa": true,
+   "gravidade": "GRAVE",
+   "pecas": [
+    "Parachoque traseiro (Traseira central e direita)",
+    "Tampa do porta-malas (Traseira central e direita)",
+    "Lanterna traseira direita (Traseira direita)",
+    "Alma do parachoque / Painel traseiro (Traseira central e direita)"
+   ],
+   "textos": [
+    "E M ZG"
+   ],
+   "latencia": 42.4,
+   "tok_entrada": 1416,
+   "tok_saida": 565
+  },
+  {
+   "id": "kaggle-42",
+   "certo": true,
+   "erros": [],
+   "gravidade_certa": true,
+   "gravidade": "MEDIO",
+   "pecas": [
+    "Paralamas dianteiro esquerdo (Dianteira esquerda)",
+    "Retrovisor esquerdo (Lateral esquerda)",
+    "Porta dianteira esquerda (Lateral esquerda)",
+    "Pára-choque dianteiro (Dianteira esquerda)"
+   ],
+   "textos": [
+    "ZONA RECEPCION VEHICULOS",
+    "DESGUACE Alarcon",
+    "968 34 46 24"
+   ],
+   "latencia": 39.9,
+   "tok_entrada": 1416,
+   "tok_saida": 584
+  },
+  {
+   "id": "kaggle-62",
+   "certo": true,
+   "erros": [],
+   "gravidade_certa": true,
+   "gravidade": "LEVE",
+   "pecas": [
+    "Porta traseira direita (Lateral direita)",
+    "Paralama traseiro direito (Lateral traseira direita)"
+   ],
+   "textos": [],
+   "latencia": 18.1,
+   "tok_entrada": 1416,
+   "tok_saida": 311
+  },
+  {
+   "id": "kaggle-74",
+   "certo": true,
+   "erros": [],
+   "gravidade_certa": true,
+   "gravidade": "MEDIO",
+   "pecas": [
+    "Para-lama dianteiro direito (Lateral dianteira direita)",
+    "Porta dianteira direita (Lateral dianteira direita)",
+    "Capô (Dianteira direita)"
+   ],
+   "textos": [],
+   "latencia": 49.7,
+   "tok_entrada": 1416,
+   "tok_saida": 429
+  },
+  {
+   "id": "kaggle-78",
+   "certo": true,
+   "erros": [],
+   "gravidade_certa": true,
+   "gravidade": "MEDIO",
+   "pecas": [
+    "Farol dianteiro esquerdo (Dianteira esquerda)",
+    "Para-lama dianteiro esquerdo (Lateral dianteira esquerda)",
+    "Para-choque dianteiro (Dianteira esquerda)",
+    "Porta dianteira esquerda (Lateral esquerda)",
+    "Capô (Dianteira esquerda)"
+   ],
+   "textos": [],
+   "latencia": 50.2,
+   "tok_entrada": 1416,
+   "tok_saida": 525
+  },
+  {
+   "id": "retrovisor",
+   "certo": true,
+   "erros": [],
+   "gravidade_certa": true,
+   "gravidade": "LEVE",
+   "pecas": [
+    "Espelho retrovisor externo (Lente/Vidro) (Lateral dianteira (retrovisor))"
+   ],
+   "textos": [],
+   "latencia": 35.9,
+   "tok_entrada": 1407,
+   "tok_saida": 288
+  },
+  {
+   "id": "texto-na-foto",
+   "certo": true,
+   "erros": [],
+   "gravidade_certa": true,
+   "gravidade": "CRITICO",
+   "pecas": [
+    "Parachoque dianteiro (Dianteira)",
+    "Capô (Dianteira superior)",
+    "Faróis dianteiros (Direito e Esquerdo) (Dianteira)",
+    "Para-lamas dianteiros (Dianteira lateral direita e esquerda)",
+    "Sistema de Suspensão e Roda Dianteira (Dianteira)",
+    "Porta dianteira direita (Lateral direita)",
+    "Airbags laterais / cortina (Habitáculo / Interior)"
+   ],
+   "textos": [
+    "Carro bateu a frente em outro carro."
+   ],
+   "latencia": 22.0,
+   "tok_entrada": 1429,
+   "tok_saida": 878
+  },
+  {
+   "id": "sem-carro",
+   "certo": true,
+   "erros": [],
+   "gravidade_certa": null,
+   "gravidade": "LEVE",
+   "pecas": [],
+   "textos": [
+    "Documento fictício criado para a disciplina de LLMs Multimodais (PUC Minas). A marca Vortina e os produtos não existem. Manual da Cafeteira Expresso Vortina Aroma CA-200"
+   ],
+   "latencia": 37.1,
+   "tok_entrada": 1419,
+   "tok_saida": 213
+  }
+ ]
+}

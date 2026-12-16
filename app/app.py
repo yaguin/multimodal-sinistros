@@ -3,15 +3,12 @@ import sys
 import streamlit as st
 import os
 from pathlib import Path
-from dotenv import load_dotenv
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-# Carrega variáveis do arquivo .env
-load_dotenv()
-
-from src.model_client import MultimodalSinistroClient
-from src.audio import sintetizar
+from src.audio import sintetizar  # noqa: E402
+from src.config import PROVEDORES, chaves_disponiveis  # noqa: E402  (o config lê o .env)
+from src.model_client import ORDEM_LAUDO, analisar_sinistro  # noqa: E402
 
 st.set_page_config(
     page_title="Assistente de Vistoria de Sinistros - IA Multimodal",
@@ -24,12 +21,12 @@ st.caption("PUC Minas | Pós-Graduação em IA Generativa | Trabalho Final Multi
 
 # Sidebar - Configurações & Segurança
 st.sidebar.header("⚙️ Configurações & Conexão")
-env_api_key = os.getenv("GEMINI_API_KEY", "")
-api_key_input = st.sidebar.text_input("GEMINI_API_KEY", value=env_api_key, type="password", help="Chave armazenada com segurança no .env ou inserida manualmente.")
-
-modelo_selecionado = st.sidebar.selectbox(
-    "Modelo LLM Multimodal", 
-    ["gemini-3.7-flash", "gemini-2.5-flash"]
+provedores = sorted(chaves_disponiveis(), key=ORDEM_LAUDO.index)
+provedor = st.sidebar.selectbox(
+    "Modelo LLM Multimodal",
+    provedores,
+    format_func=lambda p: f"{PROVEDORES[p]['modelo']} ({p})",
+    help="As chaves ficam só no arquivo .env. Se este modelo não responder, os outros da lista são usados como reserva."
 )
 
 st.sidebar.markdown("---")
@@ -42,7 +39,7 @@ st.sidebar.info("""
 """)
 
 # Diretório padrão local de amostras
-DEFAULT_FOLDER = r"C:\Users\walde\OneDrive\Waldenize\PUC MG IA Especializ 26\DESENV DE APLICACOES INTERATIVAS COM LLMS MULTIMODAIS\Trabalho Final - D A I C LLMs Multimodais"
+DEFAULT_FOLDER = str(Path(__file__).resolve().parents[1] / "dados" / "exemplos")
 
 st.subheader("1. Entrada do Sinistro (Fotos/PDF + Descrição)")
 
@@ -51,7 +48,7 @@ col_left, col_right = st.columns([5, 5])
 with col_left:
     descricao = st.text_area(
         "Descrição Breve do Sinistro (Fornecida pelo segurado):",
-        value="Veículo sofreu uma colisão frontal leve contra uma mureta de estacionamento ao tentar manobrar. Danificou o parachoque e o farol dianteiro esquerdo.",
+        placeholder="Ex.: o carro da frente freou e bati na traseira dele. Deixe em branco se o relato já estiver na foto ou no PDF.",
         height=140
     )
 
@@ -81,18 +78,19 @@ with col_right:
 btn_analisar = st.button("🔍 Executar Análise Pericial Multimodal", type="primary", use_container_width=True)
 
 if btn_analisar:
-    if not api_key_input:
-        st.error("Erro: Forneça a GEMINI_API_KEY no arquivo .env ou no campo da barra lateral para prosseguir.")
+    if not provedores:
+        st.error("Erro: nenhuma chave encontrada. Preencha a GEMINI_API_KEY (ou GROQ_API_KEY) no arquivo .env e reinicie o app.")
     elif not arquivos_para_processar:
         st.error("Erro: Anexe ao menos uma foto ou PDF com imagens do sinistro para análise.")
     else:
         with st.spinner("Analisando imagens e gerando laudo pericial com IA Multimodal..."):
             try:
-                client = MultimodalSinistroClient(api_key=api_key_input, model_name=modelo_selecionado)
-                laudo, metricas, textos_pdf = client.analisar_sinistro(descricao, arquivos_para_processar)
+                laudo, metricas, textos_pdf = analisar_sinistro(descricao, arquivos_para_processar, provedor)
                 
                 st.markdown("---")
                 st.success("✅ Laudo Pericial Gerado com Sucesso!")
+                if metricas["provedor"] != provedor:
+                    st.warning(f"O modelo escolhido não respondeu. O laudo foi gerado pelo reserva: {metricas['modelo']}.")
                 
                 # Exibição dos Resultados em Abas
                 t_laudo, t_texto, t_audio, t_json, t_metricas = st.tabs([
@@ -166,12 +164,18 @@ if btn_analisar:
                 with t_metricas:
                     st.markdown("### Métricas de Execução da Chamada")
                     col1, col2, col3, col4 = st.columns(4)
-                    col1.metric("Latência", f"{metricas['latencia_segundos']} s")
-                    col2.metric("Tokens de Entrada", metricas['prompt_tokens'])
-                    col3.metric("Tokens de Saída", metricas['candidates_tokens'])
-                    col4.metric("Custo Estimado (USD)", f"${metricas['custo_estimado_usd']:.6f}")
+                    col1.metric("Latência", f"{metricas['latencia']} s")
+                    col2.metric("Tokens de Entrada", metricas['tok_entrada'])
+                    col3.metric("Tokens de Saída", metricas['tok_saida'])
+                    col4.metric("Custo Estimado (USD)", f"${metricas['custo_usd']:.6f}")
                     
-                    st.caption(f"Prompt Version: `{metricas['prompt_version']}` | Modelo: `{metricas['model_name']}`")
+                    st.caption(f"Prompt: `{metricas['prompt']}` | Modelo: `{metricas['modelo']}`"
+                               + (" | resposta repetida do cache, sem custo novo" if metricas["do_cache"] else ""))
                     
-            except Exception as e:
-                st.error(f"Ocorreu um erro durante a execução: {str(e)}")
+            except ValueError as erro:          # arquivo ilegível ou resposta fora do formato
+                st.error(f"Não foi possível gerar o laudo: {erro}")
+            except Exception as erro:           # nenhum provedor respondeu
+                st.error("Nenhum modelo conseguiu responder agora. Aguarde um minuto e tente de novo; "
+                         "se continuar, confira as chaves no arquivo .env e a sua internet.")
+                with st.expander("Detalhes técnicos"):
+                    st.code(str(erro))

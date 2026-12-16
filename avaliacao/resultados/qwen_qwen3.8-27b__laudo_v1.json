@@ -1,0 +1,282 @@
+{
+ "resumo": {
+  "modelo": "qwen/qwen3.8-27b",
+  "prompt": "laudo_v1",
+  "casos": 14,
+  "respondidos": 14,
+  "certos": 4,
+  "gravidade_certa": "12/13",
+  "latencia_media": 33.3,
+  "tok_entrada_medio": 1731,
+  "tok_saida_medio": 590
+ },
+ "casos": [
+  {
+   "id": "kaggle-1",
+   "certo": false,
+   "erros": [
+    "faltou para-choque traseiro"
+   ],
+   "gravidade_certa": true,
+   "gravidade": "LEVE",
+   "pecas": [
+    "Para Brama Traseiro Direito (ou Base de Para Brama) (Traseira, Lado Direito)",
+    "Porta Traseiro Direito (Traseira, Lateral Direita)"
+   ],
+   "textos": [],
+   "latencia": 2.2,
+   "tok_entrada": 1621,
+   "tok_saida": 433
+  },
+  {
+   "id": "kaggle-3",
+   "certo": true,
+   "erros": [],
+   "gravidade_certa": true,
+   "gravidade": "LEVE",
+   "pecas": [
+    "Para-choque traseiro (Traseira Direita)",
+    "Tampa do porta-malas (Traseira Direita)"
+   ],
+   "textos": [
+    "6,6",
+    "2F"
+   ],
+   "latencia": 25.6,
+   "tok_entrada": 1621,
+   "tok_saida": 340
+  },
+  {
+   "id": "kaggle-8",
+   "certo": false,
+   "erros": [
+    "lado trocado"
+   ],
+   "gravidade_certa": true,
+   "gravidade": "MEDIO",
+   "pecas": [
+    "Para-lama dianteiro esquerdo (Bandeja frontal esquerda) (Lateral dianteira)",
+    "Porta dianteira esquerda (Lateral dianteira)",
+    "Para-choque dianteiro (Lateral dianteira)",
+    "Farol/Lanterna dianteira esquerda (Frontal)",
+    "Aro da roda dianteira esquerda (Lateral dianteira)"
+   ],
+   "textos": [
+    "HYBRID"
+   ],
+   "latencia": 3.3,
+   "tok_entrada": 1621,
+   "tok_saida": 772
+  },
+  {
+   "id": "kaggle-9",
+   "certo": true,
+   "erros": [],
+   "gravidade_certa": true,
+   "gravidade": "MEDIO",
+   "pecas": [
+    "Porta Dianteira Direita (Right Front Door) (Lateral dianteira direita)",
+    "Para-lama Dianteiro Direito (Right Front Fender) (Lateral dianteira direita)",
+    "Vidro Porta Dianteira Direita (Right Front Door Glass) (Porta Dianteira Direita)",
+    "Linha de Contorno Para-lama Direito (Right Fender Crease Line) (Lateral dianteira direita)"
+   ],
+   "textos": [],
+   "latencia": 51.0,
+   "tok_entrada": 1621,
+   "tok_saida": 670
+  },
+  {
+   "id": "kaggle-22",
+   "certo": false,
+   "erros": [
+    "lado trocado"
+   ],
+   "gravidade_certa": true,
+   "gravidade": "GRAVE",
+   "pecas": [
+    "Carroceria / Painel da porta traseira direita (Lateral direita (traseira))",
+    "Nariz direito (Assembléia dianteira direita): Para-lama direito, Farol direito, Painel da porta dianteira direita e Capô (extremidade direita). (Lateral direita (dianteira / frontal))",
+    "Estrutura interna / Trilho dianteiro direito e Chassi (Interna / Estrutura (região dianteira direita))"
+   ],
+   "textos": [],
+   "latencia": 38.8,
+   "tok_entrada": 1621,
+   "tok_saida": 631
+  },
+  {
+   "id": "kaggle-24",
+   "certo": false,
+   "erros": [
+    "lado trocado"
+   ],
+   "gravidade_certa": true,
+   "gravidade": "MEDIO",
+   "pecas": [
+    "Parachoques traseiro / Caixa porta-malas (Inferior) (Traseira lateral esquerda)",
+    "Tampa do porta-malas (Bandeirào) (Traseira central/esquerda)",
+    "Pára-lama traseiro (Traseira Esquerda)"
+   ],
+   "textos": [
+    "SEMINOVA"
+   ],
+   "latencia": 38.4,
+   "tok_entrada": 1621,
+   "tok_saida": 511
+  },
+  {
+   "id": "kaggle-32",
+   "certo": false,
+   "erros": [
+    "faltou lanterna",
+    "faltou porta-malas"
+   ],
+   "gravidade_certa": true,
+   "gravidade": "MEDIO",
+   "pecas": [
+    "Mala traseira (Mala traseira)",
+    "Parachoque traseiro (Parachoque traseiro)",
+    "Grupos ópticos traseiros (Grupos ópticos traseiros)",
+    "Saídas de escape traseiras (Saídas de escape traseiras)"
+   ],
+   "textos": [
+    "M ... ZG"
+   ],
+   "latencia": 29.4,
+   "tok_entrada": 1621,
+   "tok_saida": 574
+  },
+  {
+   "id": "kaggle-42",
+   "certo": false,
+   "erros": [
+    "faltou para-lama dianteiro",
+    "lado não informado"
+   ],
+   "gravidade_certa": true,
+   "gravidade": "GRAVE",
+   "pecas": [
+    "Conjunto dianteiro (Capô, Assoalho, Para-choque, Faróis) (Parte dianteira - Face (Dinheiro))"
+   ],
+   "textos": [
+    "ZONA DE RECEPCIÓN VEHÍCULOS"
+   ],
+   "latencia": 35.2,
+   "tok_entrada": 1621,
+   "tok_saida": 433
+  },
+  {
+   "id": "kaggle-62",
+   "certo": true,
+   "erros": [],
+   "gravidade_certa": false,
+   "gravidade": "MEDIO",
+   "pecas": [
+    "Coluna J / Porta Traseira Direita (Traseira Lateral Direita)",
+    "Acabamentos laterais / Capa do Espelho Retrovisor (Exterior / Acabamento de Plástico)",
+    "Lataria Lateral Direita (Baixo) (Exterior / Lateral Direita)"
+   ],
+   "textos": [],
+   "latencia": 25.5,
+   "tok_entrada": 1621,
+   "tok_saida": 662
+  },
+  {
+   "id": "kaggle-74",
+   "certo": false,
+   "erros": [
+    "faltou para-lama dianteiro"
+   ],
+   "gravidade_certa": true,
+   "gravidade": "MEDIO",
+   "pecas": [
+    "Capô - G13 (Painel da dianteira / Capô (Lateral direita))",
+    "Capô - H23 (Painel da dianteira / Capô (Bico/Centro))",
+    "Porta Dianteira Direita - B05 (Estrutura de carrocaria / Porta dianteira (Lateral direita))",
+    "Pneu Dianteiro Direito - D05 (Rodas / Pneus (Dianteira direita))"
+   ],
+   "textos": [],
+   "latencia": 43.0,
+   "tok_entrada": 1621,
+   "tok_saida": 847
+  },
+  {
+   "id": "kaggle-78",
+   "certo": false,
+   "erros": [
+    "faltou para-lama dianteiro",
+    "faltou farol",
+    "lado trocado"
+   ],
+   "gravidade_certa": true,
+   "gravidade": "GRAVE",
+   "pecas": [
+    "Peranteiro do veículo (Peranteiro do veículo, setor dianteiro-direito (direita do condutor).)",
+    "Asa dianteira, lado direito (Setor dianteiro-direito (direita do condutor)., ACESSO APROXIMADO: Baixa lateral direita (janela/janela dianteira).)",
+    "Para-choque dianteiro (Setor dianteiro-direito (direita do condutor).)",
+    "Luminária dianteira, lado direito (Setor dianteiro-direito (direita do condutor)., FOCUS: Luminária dianteira (Plenum da luz).)",
+    "Capô (Setor dianteiro-direito (direita do condutor)., ACESSO APROXIMADO: Capô dianteiro.)"
+   ],
+   "textos": [],
+   "latencia": 56.1,
+   "tok_entrada": 1621,
+   "tok_saida": 872
+  },
+  {
+   "id": "retrovisor",
+   "certo": true,
+   "erros": [],
+   "gravidade_certa": true,
+   "gravidade": "LEVE",
+   "pecas": [
+    "Molhete (Molhete Direito)",
+    "Lateral (Lateral Dianteira)",
+    "Retrovisor (Retrovisor Direito)"
+   ],
+   "textos": [],
+   "latencia": 50.8,
+   "tok_entrada": 2133,
+   "tok_saida": 444
+  },
+  {
+   "id": "texto-na-foto",
+   "certo": false,
+   "erros": [
+    "faltou para-choque dianteiro"
+   ],
+   "gravidade_certa": true,
+   "gravidade": "GRAVE",
+   "pecas": [
+    "Estrutura Frontal (Bando, Capô e Pára-lamas) (Frente do veículo (Partida da frente))",
+    "Pára-lamas Dianteiro Direito / Calote (Lateral Diants / Área do motor (Calote))",
+    "Porta Dianteira Direito e Coluna A (Cabine (Porta Dianteiro Direito))",
+    "Sistema de Segurança Ativa e Painel (Frente / Interior)"
+   ],
+   "textos": [
+    "Carro bateu a frente em outro carro"
+   ],
+   "latencia": 28.2,
+   "tok_entrada": 2133,
+   "tok_saida": 670
+  },
+  {
+   "id": "sem-carro",
+   "certo": false,
+   "erros": [
+    "inventou peças"
+   ],
+   "gravidade_certa": null,
+   "gravidade": "LEVE",
+   "pecas": [
+    "Banco dianteiro (Banco do passageiro dianteiro)",
+    "Saia dianteira (Saia lateral dianteira)",
+    "Jogo de rodas (Rodas)",
+    "Saia traseira (Saia lateral traseira)",
+    "Coxim dianteiro (Coxim dianteiro)"
+   ],
+   "textos": [],
+   "latencia": 38.3,
+   "tok_entrada": 2133,
+   "tok_saida": 405
+  }
+ ]
+}

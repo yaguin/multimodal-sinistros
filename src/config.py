@@ -20,7 +20,10 @@ PROVEDORES = {
     "groq": {"base_url": "https://api.groq.com/openai/v1", "chave": "GROQ_API_KEY",
              "modelo": "qwen/qwen3.8-27b", "max_imagens": 3, "stt": "whisper-large-v3-turbo"},
     "gemini": {"base_url": "https://generativelanguage.googleapis.com/v1beta/openai/", "chave": "GEMINI_API_KEY",
-               "modelo": "gemini-3.8-flash", "max_imagens": 10},
+               "modelo": "gemini-3.6-flash", "max_imagens": 10},
+    # Mesma chave do Gemini, modelo menor: primeiro reserva do laudo de sinistro
+    "gemini-lite": {"base_url": "https://generativelanguage.googleapis.com/v1beta/openai/", "chave": "GEMINI_API_KEY",
+                    "modelo": "gemini-3.5-flash-lite", "max_imagens": 10},
     "openai": {"base_url": None, "chave": "OPENAI_API_KEY",
                "modelo": "gpt-4o-mini", "max_imagens": 10, "stt": "gpt-4o-mini-transcribe"},
 }
@@ -30,7 +33,9 @@ PROVEDORES = {
 PRECOS = {"groq": (0.80, 4.00), "gemini": (0.75, 3.75), "openai": (0.15, 0.60)}
 
 # Embeddings (Encontro 4): preço por milhão de tokens de entrada. Modelos locais custam zero.
-PRECOS_MODELO = {"gemini-embedding-001": (0.15, 0.0)}
+PRECOS_MODELO = {"gemini-embedding-001": (0.15, 0.0),
+                 # Laudo de sinistro, preços consultados em dez. 2026 (ai.google.dev/gemini-api/docs/pricing)
+                 "gemini-3.6-flash": (1.50, 7.50), "gemini-3.5-flash-lite": (0.30, 2.50)}
 
 # Transcrição de áudio (Encontro 3): US$ por hora de áudio. O Groq cobra no mínimo 10 s por pedido.
 PRECOS_AUDIO = {"groq": 0.04, "openai": 0.18}

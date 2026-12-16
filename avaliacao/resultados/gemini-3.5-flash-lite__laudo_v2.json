@@ -1,0 +1,279 @@
+{
+ "resumo": {
+  "modelo": "gemini-3.5-flash-lite",
+  "prompt": "laudo_v2",
+  "casos": 14,
+  "respondidos": 14,
+  "certos": 10,
+  "gravidade_certa": "13/13",
+  "latencia_media": 5.4,
+  "tok_entrada_medio": 1729,
+  "tok_saida_medio": 531
+ },
+ "casos": [
+  {
+   "id": "kaggle-1",
+   "certo": true,
+   "erros": [],
+   "gravidade_certa": true,
+   "gravidade": "MEDIO",
+   "pecas": [
+    "Parachoque traseiro (Traseira direita)"
+   ],
+   "textos": [],
+   "latencia": 8.99,
+   "tok_entrada": 1728,
+   "tok_saida": 298
+  },
+  {
+   "id": "kaggle-3",
+   "certo": false,
+   "erros": [
+    "lado trocado"
+   ],
+   "gravidade_certa": true,
+   "gravidade": "LEVE",
+   "pecas": [
+    "Parachoque traseiro (Traseira esquerda)"
+   ],
+   "textos": [
+    "ZF"
+   ],
+   "latencia": 2.44,
+   "tok_entrada": 1728,
+   "tok_saida": 330
+  },
+  {
+   "id": "kaggle-8",
+   "certo": true,
+   "erros": [],
+   "gravidade_certa": true,
+   "gravidade": "MEDIO",
+   "pecas": [
+    "Parachoque dianteiro (Dianteira direita)",
+    "Para-lama dianteiro (Dianteira direita)",
+    "Farol dianteiro (Dianteira direita)"
+   ],
+   "textos": [
+    "HYBRID"
+   ],
+   "latencia": 2.91,
+   "tok_entrada": 1728,
+   "tok_saida": 508
+  },
+  {
+   "id": "kaggle-9",
+   "certo": true,
+   "erros": [],
+   "gravidade_certa": true,
+   "gravidade": "MEDIO",
+   "pecas": [
+    "Porta dianteira (Lateral direita)",
+    "Paralama dianteiro (Lateral direita)"
+   ],
+   "textos": [],
+   "latencia": 2.6,
+   "tok_entrada": 1728,
+   "tok_saida": 388
+  },
+  {
+   "id": "kaggle-22",
+   "certo": true,
+   "erros": [],
+   "gravidade_certa": true,
+   "gravidade": "MEDIO",
+   "pecas": [
+    "Parachoque dianteiro (Dianteira esquerda)",
+    "Capô (Dianteira esquerda)",
+    "Paralama dianteiro (Dianteira esquerda)"
+   ],
+   "textos": [],
+   "latencia": 5.75,
+   "tok_entrada": 1729,
+   "tok_saida": 506
+  },
+  {
+   "id": "kaggle-24",
+   "certo": true,
+   "erros": [],
+   "gravidade_certa": true,
+   "gravidade": "MEDIO",
+   "pecas": [
+    "Parachoque traseiro (Traseira e lateral direita)",
+    "Lanterna traseira direita (Traseira direita)",
+    "Tampa do porta-malas (Traseira)",
+    "Lateral traseira direita (coluna/paralama) (Lateral direita)"
+   ],
+   "textos": [
+    "BOMBE"
+   ],
+   "latencia": 4.27,
+   "tok_entrada": 1729,
+   "tok_saida": 603
+  },
+  {
+   "id": "kaggle-32",
+   "certo": true,
+   "erros": [],
+   "gravidade_certa": true,
+   "gravidade": "MEDIO",
+   "pecas": [
+    "Parachoque traseiro (Traseira)",
+    "Tampa do porta-malas (Traseira)",
+    "Lanterna traseira direita (Traseira direita)"
+   ],
+   "textos": [
+    "M [ilegível] ZG"
+   ],
+   "latencia": 2.56,
+   "tok_entrada": 1729,
+   "tok_saida": 502
+  },
+  {
+   "id": "kaggle-42",
+   "certo": false,
+   "erros": [
+    "faltou para-lama dianteiro",
+    "lado trocado"
+   ],
+   "gravidade_certa": true,
+   "gravidade": "MEDIO",
+   "pecas": [
+    "Parachoque dianteiro (Dianteira direita)",
+    "Paralama direito (Lateral direita)",
+    "Porta dianteira direita (Lateral direita)",
+    "Retrovisor externo direito (Lateral direita)"
+   ],
+   "textos": [
+    "ZONA RECEPCION VEHICULOS",
+    "DESGUACE Alarcon"
+   ],
+   "latencia": 8.86,
+   "tok_entrada": 1729,
+   "tok_saida": 657
+  },
+  {
+   "id": "kaggle-62",
+   "certo": true,
+   "erros": [],
+   "gravidade_certa": true,
+   "gravidade": "LEVE",
+   "pecas": [
+    "Porta traseira (Lateral direita)",
+    "Lateral traseira / Para-lama traseiro (Lateral direita)"
+   ],
+   "textos": [],
+   "latencia": 2.32,
+   "tok_entrada": 1729,
+   "tok_saida": 368
+  },
+  {
+   "id": "kaggle-74",
+   "certo": false,
+   "erros": [
+    "lado trocado"
+   ],
+   "gravidade_certa": true,
+   "gravidade": "MEDIO",
+   "pecas": [
+    "Para-lama dianteiro (Dianteira esquerda)",
+    "Porta dianteira (Dianteira esquerda)",
+    "Capô (Dianteira esquerda)"
+   ],
+   "textos": [],
+   "latencia": 8.88,
+   "tok_entrada": 1729,
+   "tok_saida": 442
+  },
+  {
+   "id": "kaggle-78",
+   "certo": false,
+   "erros": [
+    "faltou para-lama dianteiro",
+    "lado trocado"
+   ],
+   "gravidade_certa": true,
+   "gravidade": "MEDIO",
+   "pecas": [
+    "Farol direito (Dianteira direita)",
+    "Parachoque dianteiro (Dianteira direita)",
+    "Para-lama direito (Lateral direita)",
+    "Capô (Dianteira / Lateral direita)",
+    "Porta dianteira direita (Lateral direita)"
+   ],
+   "textos": [],
+   "latencia": 2.87,
+   "tok_entrada": 1729,
+   "tok_saida": 596
+  },
+  {
+   "id": "retrovisor",
+   "certo": true,
+   "erros": [],
+   "gravidade_certa": true,
+   "gravidade": "LEVE",
+   "pecas": [
+    "Espelho retrovisor externo (Lateral esquerda)"
+   ],
+   "textos": [],
+   "latencia": 13.24,
+   "tok_entrada": 1722,
+   "tok_saida": 268
+  },
+  {
+   "id": "texto-na-foto",
+   "certo": true,
+   "erros": [],
+   "gravidade_certa": true,
+   "gravidade": "CRITICO",
+   "pecas": [
+    "Parachoque dianteiro (Dianteira)",
+    "Capô (Dianteira superior)",
+    "Paralamas (Dianteira esquerda)",
+    "Farol esquerdo (Dianteira esquerda)",
+    "Farol direito (Dianteira direita)",
+    "Suspensão dianteira (Dianteira)"
+   ],
+   "textos": [
+    "Carro bateu a frente em outro carro."
+   ],
+   "latencia": 6.53,
+   "tok_entrada": 1743,
+   "tok_saida": 684
+  },
+  {
+   "id": "sem-carro",
+   "certo": true,
+   "erros": [],
+   "gravidade_certa": null,
+   "gravidade": "LEVE",
+   "pecas": [],
+   "textos": [
+    "Documento fictício criado para a disciplina de LLMs Multimodais (PUC Minas). A marca Vortina e os produtos não existem.",
+    "Manual da Cafeteira Expresso Vortina Aroma CA-200",
+    "Obrigado por escolher a Vortina Aroma CA-200. Este manual explica como instalar, preparar bebidas, limpar e conservar a sua cafeteira. Leia todas as instruções antes do primeiro uso e guarde este documento.",
+    "1. Conheça a sua cafeteira",
+    "A figura 1 mostra as partes principais. O reservatório de água fica na parte de trás e pode ser retirado para encher na pia. A bandeja de gotejamento recolhe a água que escorre durante o preparo e deve ser esvaziada todos os dias.",
+    "1 Reservatório de água (1,2 L)",
+    "2 Bico de vapor",
+    "3 Grade da bandeja",
+    "4 Bandeja de gotejamento",
+    "5 Porta-filtro",
+    "Figura 1: partes da cafeteira.",
+    "2. Especificações técnicas",
+    "Item Valor",
+    "Potência 1.350 W",
+    "Pressão da bomba 15 bar",
+    "Capacidade do reservatório 1,2 litro",
+    "Tensão 127 V ou 220 V (modelos diferentes)",
+    "Peso 3,4 kg",
+    "Tempo de aquecimento cerca de 40 segundos",
+    "3. Primeiro uso",
+    "Antes de preparar o primeiro café, lave o reservatório e o porta-filtro com água e detergente neutro. Encha o reservatório até a marca MAX, ligue a cafeteira e deixe"
+   ],
+   "latencia": 3.78,
+   "tok_entrada": 1732,
+   "tok_saida": 1287
+  }
+ ]
+}

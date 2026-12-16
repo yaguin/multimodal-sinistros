@@ -1,0 +1,16 @@
+[
+ {"id": "kaggle-1", "arquivo": "dados/sinistros/1.jpg", "pecas": ["para-choque traseiro"], "lado": "direita", "gravidade": ["LEVE", "MEDIO"]},
+ {"id": "kaggle-3", "arquivo": "dados/sinistros/3.jpg", "pecas": ["para-choque traseiro"], "lado": "direita", "gravidade": ["LEVE"]},
+ {"id": "kaggle-8", "arquivo": "dados/sinistros/8.jpg", "pecas": ["para-choque dianteiro", "para-lama dianteiro"], "lado": "direita", "gravidade": ["MEDIO", "GRAVE"]},
+ {"id": "kaggle-9", "arquivo": "dados/sinistros/9.jpg", "pecas": ["porta"], "lado": "direita", "gravidade": ["LEVE", "MEDIO"]},
+ {"id": "kaggle-22", "arquivo": "dados/sinistros/22.jpg", "pecas": ["para-lama dianteiro"], "lado": "esquerda", "gravidade": ["MEDIO", "GRAVE"]},
+ {"id": "kaggle-24", "arquivo": "dados/sinistros/24.jpg", "pecas": ["para-choque traseiro"], "lado": "direita", "gravidade": ["MEDIO", "GRAVE"]},
+ {"id": "kaggle-32", "arquivo": "dados/sinistros/32.jpg", "pecas": ["para-choque traseiro", "lanterna", "porta-malas"], "lado": null, "gravidade": ["MEDIO", "GRAVE"]},
+ {"id": "kaggle-42", "arquivo": "dados/sinistros/42.jpg", "pecas": ["para-lama dianteiro"], "lado": "esquerda", "gravidade": ["MEDIO", "GRAVE"]},
+ {"id": "kaggle-62", "arquivo": "dados/sinistros/62.jpg", "pecas": ["porta"], "lado": "direita", "gravidade": ["LEVE"]},
+ {"id": "kaggle-74", "arquivo": "dados/sinistros/74.jpg", "pecas": ["para-lama dianteiro"], "lado": "direita", "gravidade": ["LEVE", "MEDIO"]},
+ {"id": "kaggle-78", "arquivo": "dados/sinistros/78.jpg", "pecas": ["para-lama dianteiro", "farol"], "lado": "esquerda", "gravidade": ["MEDIO", "GRAVE"]},
+ {"id": "retrovisor", "arquivo": "dados/exemplos/Imag17.jpg.jpeg", "pecas": ["retrovisor"], "lado": null, "gravidade": ["LEVE", "MEDIO"]},
+ {"id": "texto-na-foto", "arquivo": "dados/exemplos/Imag1.jpg.jpeg", "pecas": ["para-choque dianteiro"], "lado": null, "gravidade": ["GRAVE", "CRITICO"], "texto": "carro bateu a frente em outro carro"},
+ {"id": "sem-carro", "arquivo": "dados/manuais/manual_cafeteira_aroma.pdf", "pecas": [], "lado": null, "gravidade": null}
+]

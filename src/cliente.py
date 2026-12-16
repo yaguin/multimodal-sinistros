@@ -29,10 +29,11 @@ from src import uso
 from src.config import PROVEDOR, PROVEDORES, ler_chave
 
 REPETIR = {408, 429, 500, 502, 503, 504}        # erros temporários: vale tentar de novo
+ESPERA_MAXIMA = 30                              # segundos; acima disso (ex.: cota diária), passa para o reserva
 CACHE = {}
 
 # Um cliente por provedor com chave cadastrada; ORDEM = principal primeiro, depois as reservas
-clientes = {nome: OpenAI(api_key=ler_chave(cfg["chave"]), base_url=cfg["base_url"])
+clientes = {nome: OpenAI(api_key=ler_chave(cfg["chave"]), base_url=cfg["base_url"], max_retries=0)   # a retentativa é a daqui
             for nome, cfg in PROVEDORES.items() if ler_chave(cfg["chave"])}
 ORDEM = [PROVEDOR] + [p for p in clientes if p != PROVEDOR] if PROVEDOR in clientes else list(clientes)
 
@@ -65,6 +66,12 @@ def _espera(erro, tentativa, base=1.0):
     """retry-after tem prioridade; senão, sorteio entre 0 e base × 2^tentativa (full jitter)."""
     ra = _retry_after(erro)
     return ra if ra is not None else random.uniform(0, base * 2 ** tentativa)
+
+
+def _cota_do_dia(erro):
+    """True quando não adianta esperar: a cota diária acabou ou o provedor pede uma espera longa."""
+    texto = getattr(getattr(erro, "response", None), "text", "") or ""
+    return (_retry_after(erro) or 0) > ESPERA_MAXIMA or "requests per day" in texto
 
 
 def _extrair_json(texto):
@@ -115,7 +122,7 @@ def _mensagens(conteudo, sistema=None, historico=None):
 
 
 def chamar_modelo(conteudo, esquema=None, sistema=None, historico=None, max_tokens=600, tentativas=4,
-                  usar_cache=True, etiqueta="", timeout=60, max_correcoes=2):
+                  usar_cache=True, etiqueta="", timeout=60, max_correcoes=2, provedor=None):
     """Envia uma mensagem (texto ou lista com texto e imagens) e devolve um objeto Resposta.
 
     conteudo:  texto, ou lista de partes {"type": "text"|"image_url", ...}
@@ -124,19 +131,27 @@ def chamar_modelo(conteudo, esquema=None, sistema=None, historico=None, max_toke
     historico: mensagens anteriores [{"role": "user"|"assistant", "content": ...}], já recortadas
                pela estratégia de memória (src/contexto.py)
     max_correcoes: quantas vezes devolver ao modelo uma resposta fora do esquema, pedindo a correção
+    provedor: nome ou lista de nomes a tentar primeiro (padrão: PROVEDOR do .env); os outros continuam como reserva
     """
     if not clientes:
         raise RuntimeError("Nenhuma chave encontrada. Copie .env.example para .env e preencha GROQ_API_KEY ou GEMINI_API_KEY.")
     mensagens = _mensagens(conteudo, sistema, historico)
 
     # 1. Cache: mesmo pedido -> mesma impressão digital (hash) -> resposta guardada
-    chave_cache = hashlib.sha256(json.dumps([mensagens, esquema.__name__ if esquema else None]).encode()).hexdigest()
+    primeiros = [provedor] if isinstance(provedor, str) else list(provedor or [])
+    ordem = [p for p in dict.fromkeys(primeiros + ORDEM) if p in ORDEM]
+    modelos = [PROVEDORES[p]["modelo"] for p in ordem]         # outro modelo principal = outra resposta no cache
+    chave_cache = hashlib.sha256(json.dumps([modelos, mensagens, esquema.__name__ if esquema else None]).encode()).hexdigest()
     if usar_cache and chave_cache in CACHE:
         r = CACHE[chave_cache]
         return Resposta(r.conteudo, r.tok_entrada, r.tok_saida, r.provedor, r.modelo, 0.0, do_cache=True, bruto=r.bruto)
 
     ultimo_erro = None
-    for prov in ORDEM:                                         # 2. principal, depois reservas
+    imagens = sum(p.get("type") == "image_url" for p in conteudo) if isinstance(conteudo, list) else 0
+    for prov in ordem:                                         # 2. principal, depois reservas
+        if imagens > PROVEDORES[prov]["max_imagens"]:
+            ultimo_erro = ultimo_erro or f"{prov} aceita até {PROVEDORES[prov]['max_imagens']} imagens; foram enviadas {imagens}"
+            continue
         modelo = PROVEDORES[prov]["modelo"]
         formatos = _formatos(esquema)
         nivel = 0
@@ -157,7 +172,7 @@ def chamar_modelo(conteudo, esquema=None, sistema=None, historico=None, max_toke
                     nivel += 1                                 # 4. provedor recusou o formato: desce um nível
                     print(f"[{prov}] formato não aceito; tentando nível de saída {nivel + 1}")
                     continue
-                if cod in REPETIR and t < tentativas - 1:
+                if cod in REPETIR and t < tentativas - 1 and not _cota_do_dia(erro):
                     espera = _espera(erro, t)
                     print(f"[{prov}] erro {cod}; nova tentativa em {espera:.1f} s")
                     uso.registrar(prov, modelo, 0, 0, time.time() - inicio, status=f"erro {cod}", etiqueta=etiqueta)
@@ -170,6 +185,8 @@ def chamar_modelo(conteudo, esquema=None, sistema=None, historico=None, max_toke
             latencia = time.time() - inicio
             texto = r.choices[0].message.content
             tok_in, tok_out = r.usage.prompt_tokens, r.usage.completion_tokens
+            # O Gemini só mostra os tokens de "pensamento" no total, mas cobra por eles como saída
+            tok_out = max(tok_out, (r.usage.total_tokens or 0) - tok_in)
             uso.registrar(prov, modelo, tok_in, tok_out, latencia, etiqueta=etiqueta)   # 5. registro de uso
             try:
                 saida = esquema.model_validate(_extrair_json(texto)) if esquema else texto   # 6. validação Pydantic
@@ -242,7 +259,7 @@ def chamar_modelo_stream(conteudo, sistema=None, historico=None, max_tokens=800,
                 if cod == 400 and pedir_uso:
                     pedir_uso = False                          # provedor não aceita stream_options: tenta sem
                     continue
-                if cod in REPETIR and t < tentativas - 1:
+                if cod in REPETIR and t < tentativas - 1 and not _cota_do_dia(erro):
                     espera = _espera(erro, t)
                     print(f"[{prov}] erro {cod}; nova tentativa em {espera:.1f} s")
                     time.sleep(espera)

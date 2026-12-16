@@ -1,0 +1,259 @@
+{
+ "resumo": {
+  "modelo": "gemini-3.6-flash",
+  "prompt": "laudo_v1",
+  "casos": 14,
+  "respondidos": 14,
+  "certos": 13,
+  "gravidade_certa": "13/13",
+  "latencia_media": 36.3,
+  "tok_entrada_medio": 1416,
+  "tok_saida_medio": 437
+ },
+ "casos": [
+  {
+   "id": "kaggle-1",
+   "certo": true,
+   "erros": [],
+   "gravidade_certa": true,
+   "gravidade": "LEVE",
+   "pecas": [
+    "Para-choque traseiro (Traseira direita)"
+   ],
+   "textos": [],
+   "latencia": 42.0,
+   "tok_entrada": 1416,
+   "tok_saida": 312
+  },
+  {
+   "id": "kaggle-3",
+   "certo": false,
+   "erros": [
+    "lado trocado"
+   ],
+   "gravidade_certa": true,
+   "gravidade": "LEVE",
+   "pecas": [
+    "Para-choque traseiro (Traseira esquerda)"
+   ],
+   "textos": [
+    "ZF",
+    "5.6"
+   ],
+   "latencia": 44.0,
+   "tok_entrada": 1416,
+   "tok_saida": 288
+  },
+  {
+   "id": "kaggle-8",
+   "certo": true,
+   "erros": [],
+   "gravidade_certa": true,
+   "gravidade": "MEDIO",
+   "pecas": [
+    "Paralamas dianteiro direito (Dianteira direita)",
+    "Parachoque dianteiro (Dianteira direita)",
+    "Farol dianteiro direito (Dianteira direita)"
+   ],
+   "textos": [
+    "HYBRID"
+   ],
+   "latencia": 34.3,
+   "tok_entrada": 1416,
+   "tok_saida": 422
+  },
+  {
+   "id": "kaggle-9",
+   "certo": true,
+   "erros": [],
+   "gravidade_certa": true,
+   "gravidade": "MEDIO",
+   "pecas": [
+    "Porta dianteira direita (Lateral direita)",
+    "Paralama dianteiro direito (Dianteira direita)"
+   ],
+   "textos": [],
+   "latencia": 33.5,
+   "tok_entrada": 1416,
+   "tok_saida": 365
+  },
+  {
+   "id": "kaggle-22",
+   "certo": true,
+   "erros": [],
+   "gravidade_certa": true,
+   "gravidade": "MEDIO",
+   "pecas": [
+    "Pára-lama dianteiro esquerdo (Dianteira esquerda)",
+    "Capô (Dianteira esquerda)",
+    "Parachoque dianteiro (Dianteira esquerda)",
+    "Farol dianteiro esquerdo (Dianteira esquerda)"
+   ],
+   "textos": [],
+   "latencia": 35.3,
+   "tok_entrada": 1416,
+   "tok_saida": 604
+  },
+  {
+   "id": "kaggle-24",
+   "certo": true,
+   "erros": [],
+   "gravidade_certa": true,
+   "gravidade": "MEDIO",
+   "pecas": [
+    "Parachoque traseiro (Traseira direita)",
+    "Tampa do porta-malas (Traseira direita)",
+    "Lateral traseira direita (Lateral traseira direita)"
+   ],
+   "textos": [
+    "BOMBE"
+   ],
+   "latencia": 39.8,
+   "tok_entrada": 1416,
+   "tok_saida": 433
+  },
+  {
+   "id": "kaggle-32",
+   "certo": true,
+   "erros": [],
+   "gravidade_certa": true,
+   "gravidade": "GRAVE",
+   "pecas": [
+    "Para-choque traseiro (Traseira central e direita)",
+    "Tampa do porta-malas (Traseira direita)",
+    "Lanterna traseira direita (Traseira direita)",
+    "Painel traseiro e Alma do para-choque (Traseira central e direita)"
+   ],
+   "textos": [
+    "E M ZG"
+   ],
+   "latencia": 57.3,
+   "tok_entrada": 1416,
+   "tok_saida": 472
+  },
+  {
+   "id": "kaggle-42",
+   "certo": true,
+   "erros": [],
+   "gravidade_certa": true,
+   "gravidade": "MEDIO",
+   "pecas": [
+    "Para-lama dianteiro esquerdo (Dianteira esquerda)",
+    "Retrovisor esquerdo (Lateral dianteira esquerda)",
+    "Porta dianteira esquerda (Lateral dianteira esquerda)",
+    "Para-choque dianteiro (Dianteira esquerda)"
+   ],
+   "textos": [
+    "ZONA RECEPCION VEHICULOS",
+    "DESGUACE Alarcon 968 34 46 24"
+   ],
+   "latencia": 24.5,
+   "tok_entrada": 1416,
+   "tok_saida": 551
+  },
+  {
+   "id": "kaggle-62",
+   "certo": true,
+   "erros": [],
+   "gravidade_certa": true,
+   "gravidade": "LEVE",
+   "pecas": [
+    "Porta traseira direita (Lateral direita)",
+    "Paralama traseiro direito (Lateral traseira direita)"
+   ],
+   "textos": [],
+   "latencia": 28.5,
+   "tok_entrada": 1416,
+   "tok_saida": 325
+  },
+  {
+   "id": "kaggle-74",
+   "certo": true,
+   "erros": [],
+   "gravidade_certa": true,
+   "gravidade": "MEDIO",
+   "pecas": [
+    "Para-lama dianteiro direito (Dianteira direita)",
+    "Porta dianteira direita (Lateral dianteira direita)",
+    "Capô (Dianteira direita)"
+   ],
+   "textos": [],
+   "latencia": 47.6,
+   "tok_entrada": 1416,
+   "tok_saida": 427
+  },
+  {
+   "id": "kaggle-78",
+   "certo": true,
+   "erros": [],
+   "gravidade_certa": true,
+   "gravidade": "MEDIO",
+   "pecas": [
+    "Para-lama dianteiro esquerdo (Dianteira esquerda)",
+    "Farol esquerdo (Dianteira esquerda)",
+    "Parachoque dianteiro (Dianteira esquerda)",
+    "Porta dianteira esquerda (Lateral esquerda / Dianteira)",
+    "Capô (Dianteira esquerda)"
+   ],
+   "textos": [],
+   "latencia": 28.6,
+   "tok_entrada": 1416,
+   "tok_saida": 715
+  },
+  {
+   "id": "retrovisor",
+   "certo": true,
+   "erros": [],
+   "gravidade_certa": true,
+   "gravidade": "LEVE",
+   "pecas": [
+    "Espelho retrovisor externo (Lente/Vidro) (Lateral do veículo)"
+   ],
+   "textos": [],
+   "latencia": 23.6,
+   "tok_entrada": 1407,
+   "tok_saida": 300
+  },
+  {
+   "id": "texto-na-foto",
+   "certo": true,
+   "erros": [],
+   "gravidade_certa": true,
+   "gravidade": "CRITICO",
+   "pecas": [
+    "Estrutura dianteira e compartimento frontal (Dianteira central)",
+    "Capô (Dianteira superior)",
+    "Parachoque dianteiro (Dianteira inferior)",
+    "Paralamas dianteiros (Esquerdo e Direito) (Lateral dianteira esquerda e direita)",
+    "Para-brisa (Dianteira / Cabine)",
+    "Airbags (Dianteiros e Cortina) (Interior da cabine)",
+    "Porta dianteira direita (Lateral direita dianteira)"
+   ],
+   "textos": [
+    "Carro bateu a frente em outro carro.",
+    "TESLA"
+   ],
+   "latencia": 32.4,
+   "tok_entrada": 1429,
+   "tok_saida": 625
+  },
+  {
+   "id": "sem-carro",
+   "certo": true,
+   "erros": [],
+   "gravidade_certa": null,
+   "gravidade": "LEVE",
+   "pecas": [],
+   "textos": [
+    "Documento fictício criado para a disciplina de LLMs Multimodais (PUC Minas). A marca Vortina e os produtos não existem.",
+    "Manual da Cafeteira Expresso Vortina Aroma CA-200",
+    "1. Conheça a sua cafeteira",
+    "2. Especificações técnicas",
+    "3. Primeiro uso"
+   ],
+   "latencia": 36.2,
+   "tok_entrada": 1419,
+   "tok_saida": 283
+  }
+ ]
+}

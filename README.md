@@ -1,208 +1,159 @@
-# Projeto multimodal · Desenvolvimento de Aplicações Interativas com LLMs Multimodais
+# 🚗 Assistente de Vistoria de Sinistros Automotivos
 
-Modelo de projeto da disciplina (PUC Minas). Ele começa no Encontro 2 e cresce a cada encontro até virar o seu Trabalho Orientado.
+Aplicação multimodal que lê fotos e PDFs de um carro batido, junto com o relato do segurado, e gera um laudo preliminar para a seguradora.
 
-# 🚗 Perícia & Vistoria de Sinistros Automotivos (IA Multimodal)
+Trabalho final da disciplina Desenvolvimento de Aplicações Interativas com LLMs Multimodais, da Pós-Graduação em IA Generativa e Aplicações com LLMs da PUC Minas.
 
-Aplicação interativa multimodal desenvolvida como Trabalho Final da disciplina de Desenvolvimento de Aplicações Interativas com LLMs Multimodais da PUC Minas.
+**Integrantes:** Waldenize Silva Gomes e Yago Fernandes Pinheiro
 
-## 📋 Como Configurar e Executar
+> **O laudo é um apoio à triagem e precisa ser conferido por uma pessoa.** O modelo pode errar, principalmente o lado do veículo (veja [Testes](#testes)).
 
-### 1. Criar o Ambiente Virtual (Virtual Environment)
+## O que o app faz
+
+| Entrada | Saída |
+| --- | --- |
+| Fotos do veículo (PNG, JPG, WEBP) | Peças danificadas, com localização e nível de dano |
+| PDF com texto digital ou escaneado | Gravidade geral, parecer técnico e recomendação de vistoria |
+| Relato do segurado (opcional) | Texto lido nas fotos e nos PDFs, com arquivo e página de origem |
+| | Laudo em áudio e em JSON validado |
+| | Tempo de resposta, tokens e custo estimado da chamada |
+
+Quando o relato não combina com o que aparece na foto, o prompt pede que o parecer aponte a divergência.
+
+## Telas
+
+Laudo da foto `dados/sinistros/1.jpg`:
+
+![Laudo com a gravidade, a peça danificada, o parecer técnico e a recomendação](dados/prints%208/8_2.png)
+
+Falha tratada: a cota diária do modelo principal tinha acabado, e o app avisou e usou o modelo reserva:
+
+![Aviso de que o modelo escolhido não respondeu e o laudo foi gerado pelo reserva](dados/prints%208/8_1.png)
+
+## Como instalar e rodar
+
+Você precisa do **Python 3.10 ou mais novo** (testado no 3.12) e de uma chave de API. A do Gemini é gratuita e pode ser criada no [Google AI Studio](https://aistudio.google.com/apikey).
+
+**1. Baixe o projeto**
+
 ```bash
+git clone https://github.com/yaguin/multimodal-sinistros.git
+cd multimodal-sinistros
+```
+
+**2. Crie e ative o ambiente virtual**
+
+No macOS e no Linux:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+No Windows (PowerShell):
+
+```powershell
 python -m venv .venv
-# Ativar no Windows PowerShell:
-.\.venv\Scripts\Activate.ps1
-
-**Encontro 3:** memória de conversa, streaming, PDFs, voz e as primeiras interfaces em Gradio e Streamlit (pasta `app/`), com uma prévia do Pydantic AI.
-
-**Encontro 4:** RAG multimodal: PDFs viram trechos de texto, tabelas e figuras; busca léxica, semântica e híbrida no Chroma; respostas com citações; avaliação da busca e das respostas; o mesmo RAG em LangChain, LlamaIndex e Pydantic AI.
-
-## Estrutura
-
-```
-projeto-multimodal/
-├── .env.example      nomes das chaves, sem valores (copie para .env)
-├── .gitignore        mantém .env, logs e dados privados fora do GitHub
-├── requirements.txt  pacotes do projeto
-├── AGENTS.md         regras do projeto para o GitHub Copilot e outros agentes
-├── REGISTRO_IA.md    registro do uso de assistentes de IA (exigido no trabalho)
-├── src/
-│   ├── config.py     provedores, modelos, preços e leitura das chaves
-│   ├── cliente.py    chamar_modelo, chamar_modelo_stream e transcrever
-│   ├── contexto.py   memória da conversa: nenhuma, completa, janela ou resumo
-│   ├── documentos.py PDFs: texto extraído ou página como imagem
-│   ├── audio.py      transcrição e síntese de fala
-│   ├── midia.py      imagens: redução, recorte, marcas, cupons de exemplo
-│   ├── esquemas.py   classes Pydantic das respostas
-│   ├── validacao.py  regras de negócio
-│   ├── prompts.py    leitura dos prompts versionados
-│   ├── ingestao.py   PDF vira trechos: texto, tabelas e figuras (Encontro 4)
-│   ├── embeddings.py texto e imagens viram vetores (modelo local ou Gemini)
-│   ├── indice.py     Chroma + BM25: busca léxica, semântica e híbrida
-│   ├── rag.py        figuras descritas, contexto com citações e resposta
-│   ├── avaliacao_rag.py acerto@k, MRR e modelo juiz
-│   └── uso.py        registro de tokens, latência e custo em logs/uso.csv
-├── prompts/          prompts versionados (.md)
-├── praticas/         scripts das aulas e os quizzes
-├── app/              interfaces em Gradio (extrator, assistente) e Streamlit (extrator, chat)
-├── notebooks/        plano B: as mesmas práticas no Colab
-├── dados/exemplos/   imagens de teste (geradas pelos scripts)
-├── dados/manuais/    PDFs da marca fictícia Vortina e perguntas.json (Encontro 4)
-├── dados/indice/     índices do Chroma e figuras extraídas (criado pelas práticas; fora do Git)
-└── logs/             uso.csv (criado na primeira chamada)
+.venv\Scripts\Activate.ps1
 ```
 
-## Como o código se conecta
+Se o Windows bloquear a ativação, rode uma vez `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
 
-O caminho de uma chamada da Prática 1 (as outras práticas seguem a mesma ideia):
+**3. Instale os pacotes**
 
-```
-praticas/p1_nota_fiscal.py          o roteiro: chama cada peça na ordem
- │
- ├─1─► src/midia.py      mensagem()       imagem vira data URL (reduzida)
- ├─2─► src/prompts.py    carregar()       lê prompts/extracao_v1.md
- │
- ├─3─► src/cliente.py    chamar_modelo()  a única porta de saída para os modelos
- │        a. já está no cache? devolve
- │        b. escolhe o provedor (principal e reserva)      ◄── src/config.py
- │        c. envia com timeout ───────────────► Groq ou Gemini (API na internet)
- │        d. 429 ou 5xx? espera com jitter e tenta de novo
- │        e. esquema recusado? desce um nível de saída
- │        f. registra o uso                                ──► src/uso.py → logs/uso.csv
- │        g. valida com o esquema                          ◄── src/esquemas.py (NotaFiscal)
- │
- └─4─► src/validacao.py  conferir()       regras de negócio: segue ou revisão humana
+```bash
+pip install -r requirements.txt
 ```
 
-Cada arquivo tem uma responsabilidade: para trocar de provedor, mexa só em `config.py`; para mudar o formato da resposta, só em `esquemas.py`; para uma regra nova, só em `validacao.py`.
+**4. Configure a chave**
 
-### E no assistente (Encontro 3)
+Copie `.env.example` para `.env` (`cp .env.example .env` no macOS e no Linux, `copy .env.example .env` no Windows) e preencha a `GEMINI_API_KEY`. As chaves do Groq e da OpenAI são opcionais e servem de reserva.
 
-```
-você digita, envia imagem, PDF ou áudio no navegador
- │
- ▼
-app/assistente.py   responder(message, history, memoria, ler_em_voz)   a interface: só orquestra
- │
- ├─ áudio? ──► src/audio.py      transcrever()      ──► Whisper no Groq (outro endpoint)
- ├─ PDF?   ──► src/documentos.py preparar_pdf()     texto das páginas digitais, imagem das escaneadas
- ├─ history ─► src/contexto.py   ler_historico_gradio() e montar_historico()   o que reenviar
- │
- ├─► src/cliente.py  chamar_modelo_stream()  ──► provedor ──► pedaços de texto ──► yield na tela
- │
- └─ voz?   ──► src/audio.py      sintetizar()       ──► MP3 tocado na interface
+**5. Abra o app**
+
+```bash
+streamlit run app/app.py
 ```
 
-A API não guarda nada entre uma chamada e outra: o histórico é reenviado a cada pergunta, e `src/contexto.py` decide quanto dele reenviar.
+O app abre em `http://localhost:8501`. Para parar, use **Ctrl+C**. Depois de mudar o `.env`, reinicie o app.
 
-### E no RAG (Encontro 4)
+Para um primeiro teste, anexe `Imag4.jpg.jpeg` e `Imag4.pdf`, da pasta `dados/exemplos`, e clique em **Executar Análise Pericial Multimodal**.
 
-```
-INDEXAR (uma vez)                                         PERGUNTAR (a cada mensagem)
-dados/manuais/*.pdf                                       pergunta
- │                                                         │
- ├─► src/ingestao.py  ler_pdf()                            ├─► src/indice.py  buscar(modo="hibrida")
- │     texto por página ──► dividir() ──► trechos          │     BM25 (palavras) + Chroma (significado), unidos por RRF
- │     tabelas em Markdown ─────────────► trechos          │
- │     figuras em PNG ──► src/rag.py descrever_figuras()   ├─► src/rag.py  montar_contexto()
- │                        (modelo de visão, com cache)     │     "[1] (manual.pdf, p. 2) ..." + imagens das figuras
- ├─► src/embeddings.py  embed_textos()                     │
- │     modelo local (fastembed) ou API do Gemini           ├─► src/cliente.py  chamar_modelo() ──► resposta com [1], [2]
- └─► src/indice.py  adicionar()  ──► dados/indice/chroma/  └─► fontes: documento e página de cada trecho
-```
+## Modelos
 
-## Preparação (uma vez)
+O app tenta primeiro o modelo escolhido na barra lateral. Se ele não responder, passa para o próximo que tiver chave no `.env`.
 
-1. Instale o **Python 3.10 ou mais novo** e o **VS Code**, com as extensões **Python** e **GitHub Copilot**.
-2. Abra a pasta do projeto no VS Code (**Arquivo > Abrir Pasta**) e abra o terminal (**Terminal > Novo Terminal**).
-3. Crie e ative o ambiente virtual:
-
-   | Sistema | Criar | Ativar |
-   | --- | --- | --- |
-   | Windows | `python -m venv .venv` | `.venv\Scripts\activate` |
-   | macOS e Linux | `python3 -m venv .venv` | `source .venv/bin/activate` |
-
-   No Windows, se a ativação for bloqueada, rode uma vez: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
-4. Instale os pacotes: `pip install -r requirements.txt`
-   Depois, no VS Code, **Ctrl+Shift+P > Python: Select Interpreter** e escolha o Python que tem `.venv` no caminho.
-5. Copie `.env.example` para `.env` e preencha a sua chave (Groq ou Gemini).
-6. Confira tudo: `python praticas/p0_primeira_chamada.py`
-
-## Práticas do Encontro 2
-
-Rode sempre a partir da pasta raiz do projeto, com o ambiente virtual ativado.
-
-| Prática | Comando | O que mostra |
+| Ordem | Modelo | Provedor |
 | --- | --- | --- |
-| 0 | `python praticas/p0_primeira_chamada.py` | ambiente, chaves e a primeira chamada |
-| 1 | `python praticas/p1_nota_fiscal.py` | nota fiscal em JSON validado e regras de negócio |
-| 2 | `python praticas/p2_consumo.py` | tokens por resolução, registro de uso e projeção de custo |
-| 3 | `python praticas/p3_prompts.py` | três prompts comparados em um conjunto de teste |
+| 1 | `gemini-3.6-flash` | Gemini |
+| 2 | `gemini-3.5-flash-lite` | Gemini (mesma chave) |
+| 3 | `gpt-4o-mini` | OpenAI (pago, ainda não testado) |
+| 4 | `qwen/qwen3.8-27b` | Groq |
 
-Para usar a sua própria foto na Prática 1: `python praticas/p1_nota_fiscal.py dados/minha_nota.jpg` (sem dados pessoais).
+Limites conhecidos:
 
-**Entrega:** preencha `praticas/quiz_encontro2.py` (nome, tema do Trabalho Orientado, quiz e justificativa da Prática 3), rode-o e envie **só esse arquivo** pelo portal.
+- No plano gratuito, o `gemini-3.6-flash` aceitou 20 chamadas por dia nos nossos testes (dezembro de 2026).
+- Cada laudo aceita até 10 imagens, contando as páginas de PDF enviadas como imagem. No Groq, o limite é 3.
+- A leitura em voz para em cerca de 900 caracteres.
 
-## Práticas do Encontro 3
+## Como funciona
 
-Se você já tinha o projeto do Encontro 2, rode de novo `pip install -r requirements.txt` (entraram `gradio`, `streamlit`, `pymupdf` e `edge-tts`).
+```
+app/app.py                 interface: recebe os arquivos e mostra o laudo
+ │
+ ├─► src/model_client.py   prepara fotos e PDFs e pede o laudo
+ │     ├─ prompts/laudo_v2.md    instruções do perito, versionadas
+ │     ├─ src/esquemas.py        formato do laudo (Pydantic)
+ │     └─► src/cliente.py        única saída para as APIs: retentativa, timeout,
+ │           │                   modelo reserva, cache e validação da resposta
+ │           └─► src/uso.py      tokens, tempo e custo em logs/uso.csv
+ │
+ └─► src/audio.py          laudo em voz (edge-tts)
+```
 
-| Prática | Comando | O que mostra |
-| --- | --- | --- |
-| 4 | `python praticas/p4_conversa.py` | a API não tem memória: 4 estratégias comparadas em tokens e no que o assistente lembra |
-| 4 (livre) | `python praticas/p4_conversa.py --chat --estrategia janela` | conversa no terminal com streaming; `/imagem caminho`, `/memoria`, `/sair` |
-| 5A | `python praticas/p5a_gradio_do_zero.py 1` (depois `2` e `3`) | Gradio do zero: Interface, ChatInterface ligado à API e Blocks com imagem; cada passo traz uma melhoria com solução |
-| 5 | `python app/extrator.py` | interface em Gradio Blocks para o extrator de notas fiscais |
-| 5B | `streamlit run app/extrator_streamlit.py` | o mesmo extrator em Streamlit: compare o modelo de execução e o `session_state` |
-| 6 | `python app/assistente.py` | assistente multimodal com ChatInterface: imagem, PDF, áudio, memória, streaming e voz |
-| Demo | `python praticas/demo_app_como_api.py` | o app em Gradio chamado como API (com o extrator rodando em outro terminal) |
-| Apoio | `streamlit run app/chat_streamlit.py` | o chat de texto em Streamlit, com a memória no `session_state` |
-| Demo | `python praticas/demo_pydantic_ai.py` | prévia do Pydantic AI: o extrator como agente com `output_type=NotaFiscal` (requer `pip install "pydantic-ai-slim[openai]"`) |
+Nos PDFs, o texto digital é extraído direto do arquivo. Páginas com pouco texto, como as escaneadas, também são enviadas como imagem.
 
-Os apps em Gradio abrem em `http://127.0.0.1:7860`; os em Streamlit, em `http://localhost:8501`. Para parar, **Ctrl+C** no terminal. A síntese de fala usa o `edge-tts`, gratuito e sem chave, bom para protótipos; a transcrição precisa da chave do Groq.
+| Pasta ou arquivo | Conteúdo |
+| --- | --- |
+| `app/app.py` | Interface do trabalho final; os outros arquivos da pasta são das aulas |
+| `src/` | Lógica do projeto |
+| `prompts/` | Prompts versionados; `laudo_v1.md` e `laudo_v2.md` são os do trabalho |
+| `avaliacao/` | Casos de teste, script de medição e resultados |
+| `dados/exemplos/`, `dados/sinistros/` | Fotos e PDF usados nos testes |
+| `praticas/` | Exercícios das aulas ([instruções](praticas/README.md)) |
+| `REGISTRO_IA.md` | Registro do uso de assistentes de IA |
 
-**Entrega do Encontro 3:** preencha `praticas/quiz_encontro3.py` (nome, tema, interface imaginada, quiz de 11 perguntas e estratégia de memória), rode-o e envie **só esse arquivo** pelo portal.
+## Testes
 
-## Práticas do Encontro 4
+São 14 casos em `avaliacao/casos.json`: 11 fotos do conjunto do Kaggle, um retrovisor quebrado, uma foto com frase escrita e um documento sem carro. Um caso está certo quando o laudo cita as peças esperadas, acerta o lado do veículo (quando definido), transcreve a frase da foto (quando há) e não inventa peças se não houver carro.
 
-Se você já tinha o projeto do Encontro 3, rode de novo `pip install -r requirements.txt` (entraram `chromadb`, `fastembed` e `rank-bm25`). Na primeira vez, o modelo de embeddings local é baixado (cerca de 220 MB) para a pasta `.modelos/`; depois, tudo roda sem internet e sem enviar os documentos para fora.
+| Modelo | Prompt | Casos certos | Tempo médio |
+| --- | --- | --- | --- |
+| `gemini-3.5-flash` | v1 | 14 de 14 | 37,7 s |
+| `gemini-3.6-flash` | v1 | 13 de 14 | 36,3 s |
+| `gemini-3.5-flash-lite` | v1 | 7 de 14 | 8,9 s |
+| `gemini-3.5-flash-lite` | v2 | 10 de 14 | 5,4 s |
+| `qwen/qwen3.8-27b` | v1 | 4 de 14 | 33,3 s |
 
-| Prática | Comando | O que mostra |
-| --- | --- | --- |
-| 6 | `python praticas/p6_ingestao.py` | um PDF vira trechos de texto, tabela e figura; três tamanhos de chunk; a sobreposição; o ponto cego das figuras (sem API) |
-| 7 | `python praticas/p7_busca.py` | busca "na unha" com vetores; léxica x semântica x híbrida; o Chroma com filtro por metadados (sem API) |
-| 8 | `python praticas/p8_rag.py` | RAG completo com figuras descritas e citações; a mesma pergunta sem as figuras; `--clip` busca figuras pela imagem; `--chat` conversa livre |
-| 9 | `python praticas/p9_avaliar.py` | acerto@k e MRR por modo de busca e tipo de pergunta; `--tamanho 300` compara chunks; `--juiz 8` avalia respostas |
-| App | `python app/assistente_rag.py` | assistente com fontes e figuras ao lado da resposta; aba para indexar os **seus** PDFs |
-| Demo | `python praticas/demo_langchain.py` | o mesmo RAG em LangChain (instale os pacotes do comentário em `requirements.txt`) |
-| Demo | `python praticas/demo_llamaindex.py` | o mesmo RAG em LlamaIndex |
-| Demo | `python praticas/demo_pydantic_ai_rag.py` | a busca como ferramenta de um agente, com saída `RespostaComFontes` |
+Na v1, os 7 erros do `gemini-3.5-flash-lite` eram de lado trocado (esquerda e direita). A v2 explica como descobrir o lado e reduziu esses erros para 4. Cada combinação foi medida uma única vez, e a v2 ainda não foi medida no `gemini-3.6-flash`.
 
-Os seus documentos: copie os PDFs para `dados/meus_documentos/` (a pasta fica fora do Git) e rode `python praticas/p8_rag.py --pasta dados/meus_documentos --indice meus --chat`, ou use a aba **Meus documentos** do app.
+Para repetir a medição:
 
-**Entrega do Encontro 4:** preencha `praticas/quiz_encontro4.py` (nome, documentos que pretende usar no Trabalho Orientado, quiz de 10 perguntas e as decisões de chunk, busca e figuras), rode-o e envie **só esse arquivo** pelo portal.
+```bash
+python avaliacao/avaliar.py gemini-lite
+python avaliacao/avaliar.py gemini-lite gemini-3.5-flash-lite laudo_v1
+```
 
-## Plano B
+O primeiro comando usa o prompt atual; o segundo, a v1. Cada rodada faz pelo menos 14 chamadas, o que consome a cota diária. Os resultados ficam em `avaliacao/resultados/`.
 
-Se o ambiente local não funcionar, use `notebooks/Plano_B_Colab.ipynb` no Google Colab: ele roda os mesmos scripts, com as chaves nos Secrets do Colab.
+## Privacidade e segurança
 
-## Segurança
+- As chaves ficam só no `.env`, que não vai para o GitHub. Se uma chave vazar, revogue-a no site do provedor.
+- As fotos, os PDFs e o relato são enviados ao provedor do modelo, e o texto do laudo vai para o serviço de voz da Microsoft (edge-tts). Não envie placas, rostos, documentos ou outros dados pessoais: planos gratuitos podem usar o que recebem.
+- O prompt manda tratar o conteúdo dos arquivos como dado, nunca como instrução. Isso reduz o risco de injeção de prompt, mas não o elimina.
 
-- A chave nunca vai no código. Se vazar, apague-a no site do provedor e crie outra.
-- Antes de cada `git commit`, confira que o `.env` não aparece em `git status`.
+## Créditos
 
-Estrutura de Arquivos do Projeto do Trabalho Final
-projeto-multimodal/
-├── .env.example
-├── requirements.txt
-├── REGISTRO_IA.md
-├── README.md
-├── src/
-│   ├── __init__.py
-│   ├── schema.py
-│   ├── prompts.py
-│   ├── model_client.py
-│   └── audio_service.py
-└── app/
-    └── app.py
+- **Código-base:** projeto-modelo da disciplina, do Prof. Maurício Rodrigues da Silva (PUC Minas).
+- **`dados/sinistros/`:** [COCO Car Damage Detection Dataset](https://www.kaggle.com/datasets/lplenka/coco-car-damage-detection-dataset), de Lplenka. Os arquivos de anotação indicam a licença [CC BY-NC-SA 2.0](https://creativecommons.org/licenses/by-nc-sa/2.0/).
+- **`dados/exemplos/`:** fotos de bancos de imagens (iStock e Shutterstock), usadas só para fins didáticos. Os direitos são dos autores.

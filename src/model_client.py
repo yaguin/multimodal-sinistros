@@ -1,127 +1,104 @@
-import os
-import time
+"""Laudo de sinistro: prepara os arquivos do segurado e pede o laudo ao modelo (Trabalho Final).
+
+Fica entre a interface (app/app.py) e src/cliente.py: aqui não há cliente de API, só a montagem da mensagem.
+A retentativa, o timeout, o provedor reserva e o registro de uso são os de chamar_modelo.
+"""
 import io
-from typing import List, Tuple, Dict, Any
+import os
+
 from PIL import Image
-from pypdf import PdfReader
-from google import genai
-from google.genai import types
+from pydantic import ValidationError
+
+from src import uso
+from src.cliente import chamar_modelo
 from src.documentos import MIN_CARACTERES
-from src.esquemas import LaudoSinistroAuto
-from src.prompts import SYSTEM_INSTRUCTION_V1, USER_PROMPT_TEMPLATE, PROMPT_VERSION
+from src.esquemas import FonteTexto, LaudoSinistroAuto
+from src.midia import parte_imagem, parte_texto
+from src.prompts import PROMPT_LAUDO, carregar
 
-class MultimodalSinistroClient:
-    def __init__(self, api_key: str = None, model_name: str = "gemini-3.7-flash"):
-        self.api_key = api_key or os.getenv("GEMINI_API_KEY")
-        self.model_name = model_name
-        
-        if self.api_key:
-            self.client = genai.Client(api_key=self.api_key)
-        else:
-            self.client = None
+# Ordem de tentativa, do melhor para o pior no conjunto de teste (avaliacao/resultados)
+ORDEM_LAUDO = ["gemini", "gemini-lite", "openai", "groq"]
+MAX_IMAGENS = 10
+EXTENSOES_IMAGEM = (".png", ".jpg", ".jpeg", ".webp")
 
-    def _prepare_content(self, uploaded_files: List[Any]) -> Tuple[List[Any], List[Dict[str, Any]]]:
-        contents = []
-        textos_pdf = []
-        for file_item in uploaded_files:
-            if hasattr(file_item, "read"):
-                bytes_data = file_item.read()
-                file_name = getattr(file_item, "name", "")
-                file_item.seek(0)
-            elif isinstance(file_item, str) and os.path.exists(file_item):
-                with open(file_item, "rb") as f:
-                    bytes_data = f.read()
-                file_name = file_item
-            else:
-                continue
 
-            nome_arquivo = os.path.basename(file_name)
-            extensao = os.path.splitext(file_name)[1].lower()
-            if extensao in (".png", ".jpg", ".jpeg", ".webp"):
-                contents.append(f"[Imagem de origem: {nome_arquivo}]")
-                with Image.open(io.BytesIO(bytes_data)) as imagem:
-                    image = imagem.convert("RGB")
-                contents.append(image)
-            elif extensao == ".pdf":
-                try:
-                    reader = PdfReader(io.BytesIO(bytes_data))
-                    import pymupdf
+def _ler_arquivo(arquivo):
+    """Recebe um upload do Streamlit ou um caminho e devolve (nome, bytes)."""
+    if hasattr(arquivo, "read"):
+        dados = arquivo.read()
+        arquivo.seek(0)
+        return os.path.basename(getattr(arquivo, "name", "")), dados
+    with open(arquivo, "rb") as f:
+        return os.path.basename(str(arquivo)), f.read()
 
-                    with pymupdf.open(stream=bytes_data, filetype="pdf") as documento:
-                        for numero, page in enumerate(reader.pages, 1):
-                            texto = (page.extract_text() or "").strip()
-                            if texto:
-                                contents.append(
-                                    f"[Texto extraído do PDF {nome_arquivo}, página {numero}]:\n{texto}"
-                                )
-                                textos_pdf.append({
-                                    "texto": texto,
-                                    "arquivo": nome_arquivo,
-                                    "pagina": numero,
-                                })
-                            if len(texto) < MIN_CARACTERES:
-                                pagina = documento[numero - 1]
-                                imagem_png = pagina.get_pixmap(dpi=110, alpha=False).tobytes("png")
-                                with Image.open(io.BytesIO(imagem_png)) as imagem:
-                                    imagem_pagina = imagem.convert("RGB")
-                                contents.extend([
-                                    f"[Página {numero} do PDF {nome_arquivo}, enviada como imagem para leitura]",
-                                    imagem_pagina,
-                                ])
-                except Exception as erro:
-                    raise ValueError(f"Não foi possível extrair o conteúdo do PDF {nome_arquivo}.") from erro
-        return contents, textos_pdf
 
-    def analisar_sinistro(
-        self, 
-        descricao_sinistro: str, 
-        arquivos: List[Any]
-    ) -> Tuple[LaudoSinistroAuto, Dict[str, Any], List[Dict[str, Any]]]:
-        
-        start_time = time.time()
-        
-        if not self.client:
-            raise ValueError("GEMINI_API_KEY não configurada. Defina a chave no arquivo .env ou no painel do Streamlit.")
+def _preparar_pdf(nome, dados):
+    """Devolve (partes da mensagem, textos digitais). Página com pouco texto também vai como imagem."""
+    import pymupdf
+    partes, textos = [], []
+    with pymupdf.open(stream=dados, filetype="pdf") as documento:
+        for numero, pagina in enumerate(documento, 1):
+            texto = pagina.get_text().strip()
+            if texto:
+                partes.append(parte_texto(f"[Texto extraído do PDF {nome}, página {numero}]:\n{texto}"))
+                textos.append({"texto": texto, "arquivo": nome, "pagina": numero})
+            if len(texto) < MIN_CARACTERES:
+                png = pagina.get_pixmap(dpi=110, alpha=False).tobytes("png")
+                partes.append(parte_texto(f"[Página {numero} do PDF {nome}, enviada como imagem para leitura]"))
+                partes.append(parte_imagem(Image.open(io.BytesIO(png))))
+    return partes, textos
 
-        multimodal_parts, textos_pdf = self._prepare_content(arquivos)
-        user_prompt = USER_PROMPT_TEMPLATE.format(descricao_sinistro=descricao_sinistro or "Não informada.")
-        
-        contents = multimodal_parts + [user_prompt]
-        
-        config = types.GenerateContentConfig(
-            system_instruction=SYSTEM_INSTRUCTION_V1,
-            temperature=0.2,
-            top_p=0.95,
-            response_mime_type="application/json",
-            response_schema=LaudoSinistroAuto
-        )
-        
-        response = self.client.models.generate_content(
-            model=self.model_name,
-            contents=contents,
-            config=config
-        )
-        
-        latency = round(time.time() - start_time, 2)
-        
-        # Leitura de métricas de custo e tokens
-        usage = getattr(response, "usage_metadata", None)
-        prompt_tokens = getattr(usage, "prompt_token_count", 0) if usage else 0
-        candidates_tokens = getattr(usage, "candidates_token_count", 0) if usage else 0
-        total_tokens = getattr(usage, "total_token_count", 0) if usage else 0
-        
-        # Estimativa de custo para Gemini Flash ($0.075 / 1M input tokens, $0.30 / 1M output tokens)
-        estimated_cost = (prompt_tokens * 0.000000075) + (candidates_tokens * 0.00000030)
-        
-        metrics = {
-            "prompt_version": PROMPT_VERSION,
-            "model_name": self.model_name,
-            "latencia_segundos": latency,
-            "prompt_tokens": prompt_tokens,
-            "candidates_tokens": candidates_tokens,
-            "total_tokens": total_tokens,
-            "custo_estimado_usd": round(estimated_cost, 6)
-        }
-        
-        laudo_estruturado = LaudoSinistroAuto.model_validate_json(response.text)
-        return laudo_estruturado, metrics, textos_pdf
+
+def preparar_arquivos(arquivos):
+    """Recebe uploads ou caminhos e devolve (partes da mensagem, textos digitais dos PDFs)."""
+    partes, textos_pdf = [], []
+    for arquivo in arquivos:
+        nome, dados = _ler_arquivo(arquivo)
+        try:
+            if nome.lower().endswith(EXTENSOES_IMAGEM):
+                partes += [parte_texto(f"[Imagem de origem: {nome}]"), parte_imagem(Image.open(io.BytesIO(dados)))]
+            elif nome.lower().endswith(".pdf"):
+                novas, textos = _preparar_pdf(nome, dados)
+                partes += novas
+                textos_pdf += textos
+        except Exception as erro:
+            raise ValueError(f"Não foi possível ler o arquivo {nome}. Ele pode estar corrompido ou protegido por senha.") from erro
+    return partes, textos_pdf
+
+
+def _sem_repetidos(textos_modelo, textos_pdf):
+    """Tira da leitura do modelo o que já foi extraído como texto digital do mesmo PDF; devolve a lista filtrada."""
+    def limpo(texto):
+        return "".join(c for c in texto.lower() if c.isalnum())
+
+    digital = {}
+    for t in textos_pdf:
+        digital[t["arquivo"]] = digital.get(t["arquivo"], "") + limpo(t["texto"])
+    todos = "".join(digital.values())
+    return [t for t in textos_modelo
+            if t.fonte != FonteTexto.PDF or limpo(t.texto) not in (digital.get(t.arquivo, "") if t.arquivo else todos)]
+
+
+def analisar_sinistro(descricao, arquivos, provedor=None, prompt=PROMPT_LAUDO, **opcoes):
+    """Gera o laudo e devolve (LaudoSinistroAuto, métricas da chamada, textos digitais dos PDFs).
+
+    provedor: quem tentar primeiro; os outros com chave no .env ficam de reserva.
+    opcoes:   repassadas a chamar_modelo (ex.: tentativas, etiqueta).
+    """
+    sistema, usuario = carregar(prompt)
+    partes, textos_pdf = preparar_arquivos(arquivos)
+    imagens = sum(p["type"] == "image_url" for p in partes)
+    if imagens > MAX_IMAGENS:
+        raise ValueError(f"foram enviadas {imagens} imagens (contando páginas de PDF); o limite é {MAX_IMAGENS} por laudo.")
+    partes.append(parte_texto(usuario.format(descricao_sinistro=descricao or "Não informada.")))
+    opcoes = {"max_tokens": 4000, "tentativas": 3, "timeout": 60, "etiqueta": "laudo", **opcoes}
+    try:
+        r = chamar_modelo(partes, esquema=LaudoSinistroAuto, sistema=sistema,
+                          provedor=[provedor or ORDEM_LAUDO[0], *ORDEM_LAUDO], **opcoes)
+    except ValidationError as erro:            # nem com as correções pedidas a resposta seguiu o esquema
+        raise RuntimeError(f"O modelo respondeu fora do formato do laudo: {erro}") from erro
+    metricas = {"prompt": prompt, "provedor": r.provedor, "modelo": r.modelo, "latencia": round(r.latencia, 2),
+                "tok_entrada": r.tok_entrada, "tok_saida": r.tok_saida, "do_cache": r.do_cache,
+                "custo_usd": uso.custo(r.provedor, r.tok_entrada, r.tok_saida, r.modelo)}
+    laudo = r.conteudo.model_copy(update={"textos_identificados": _sem_repetidos(r.conteudo.textos_identificados, textos_pdf)})
+    return laudo, metricas, textos_pdf
